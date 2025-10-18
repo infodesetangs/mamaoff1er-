@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MamaOff1er - Le Hub Ultime (Temps Réel et Robuste)</title>
+    
+    <script src="https://cdn.ably.com/lib/ably.min-1.js"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* * ----------------------------------------------------
+        * CSS : STYLE ÉNERGÉTIQUE ET COLORÉ
+        * ----------------------------------------------------
+        */
+
+        :root {
+            /* Couleurs Accents Vives */
+            --color-pink: #ff33a1;   /* Rose Flashy */
+            --color-cyan: #33ffcc;   /* Cyan Électrique */
+            --color-yellow: #ffeb3b; /* Jaune Vif */
+            
+            /* Fond */
+            --background-dark: #121212;
+            --surface-dark: #1e1e1e;
+            --text-light: #f9f9f9;
+            
+            --shadow-vibrant: 0 5px 15px rgba(255, 51, 161, 0.4);
+            --font-main: 'Poppins', sans-serif;
+        }
+
+        /* ------------------ GLOBAL ------------------ */
+        body {
+            font-family: var(--font-main);
+            background: linear-gradient(135deg, var(--background-dark) 0%, #2a003a 100%);
+            color: var(--text-light);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .main-container {
+            width: 90%;
+            max-width: 800px;
+            padding: 40px;
+            background: rgba(30, 30, 30, 0.8);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+        }
+
+        /* ------------------ HEADER & CARTES ------------------ */
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        header h1 {
+            font-size: 3.5em;
+            font-weight: 900;
+            background: linear-gradient(45deg, var(--color-pink), var(--color-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 10px rgba(51, 255, 204, 0.3);
+            margin: 0 0 5px 0;
+            letter-spacing: 2px;
+        }
+        
+        header p {
+            font-size: 1.2em;
+            color: var(--color-yellow);
+        }
+
+        .card {
+            background-color: var(--surface-dark);
+            padding: 30px;
+            margin-bottom: 25px;
+            border-radius: 10px;
+            border-left: 5px solid var(--color-pink);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-vibrant);
+        }
+
+        .card h2 {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: var(--color-cyan);
+            border-bottom: 1px dashed var(--color-yellow);
+            padding-bottom: 10px;
+            margin-top: 0;
+            margin-bottom: 25px;
+        }
+        
+        /* Styles des liens (identiques à avant) */
+        .social-links a {
+            display: block;
+            margin: 15px 0;
+            padding: 18px 25px;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1.1em;
+            text-align: center;
+            color: var(--background-dark);
+            transition: all 0.3s ease;
+        }
+        .social-links a:nth-child(1) { /* Twitch */
+            background: linear-gradient(90deg, #9146FF, var(--color-pink));
+            color: white;
+        }
+        .social-links a:nth-child(2) { /* TikTok */
+            background: linear-gradient(90deg, #00f2ea, var(--color-cyan));
+            color: var(--background-dark);
+        }
+        .social-links a:nth-child(3) { /* YouTube */
+            background: linear-gradient(90deg, #FF0000, var(--color-yellow));
+            color: white;
+        }
+
+        /* ------------------ COMPTEUR ABLLY & BOUTON JS ------------------ */
+        .data-panel {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 0 10px 0;
+            margin-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .counter-display {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        #interaction-count {
+            font-size: 3.5em;
+            font-weight: 900;
+            color: var(--color-yellow);
+            text-shadow: 0 0 20px rgba(255, 235, 59, 0.7);
+            transition: color 0.3s, transform 0.3s;
+        }
+        
+        #ably-status {
+            display: block;
+            margin-top: 5px;
+            font-size: 0.9em;
+            color: #ccc;
+        }
+
+        #interactive-button {
+            padding: 15px 30px;
+            font-size: 1.1em;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            border-radius: 50px;
+            background: var(--color-pink);
+            color: white;
+            box-shadow: 0 0 20px var(--color-pink);
+            transition: all 0.2s ease-in-out;
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        #interactive-button:hover {
+            background: var(--color-cyan);
+            box-shadow: 0 0 25px var(--color-cyan);
+            color: var(--background-dark);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="main-container">
+        <header>
+            <h1>MamaOff1er</h1>
+            <p>Ton portail vers tous les lives, clips et actus !</p>
+        </header>
+
+        <div class="card social-links">
+            <h2>Accès Rapide</h2>
+            <a href="https://www.twitch.tv/mamaoff1er" target="_blank">📺 Twitch (Le Stream en Direct !)</a>
+            <a href="https://www.tiktok.com/@mamaoff1err" target="_blank">🎶 TikTok (Les Meilleurs Moments)</a>
+            <a href="https://www.youtube.com/@mamaoff1er" target="_blank">▶️ YouTube (VODs et Vidéos Longues)</a>
+        </div>
+
+        <div class="card">
+            <h2>Statut & Interactions</h2>
+            <p>Ce compteur est mis à jour en **temps réel** pour tous et persiste au rechargement !</p>
+            
+            <div class="data-panel">
+                <div class="counter-display">
+                    Interactions Globales :
+                    <div id="interaction-count">...</div>
+                    <small id="ably-status">Connexion à Ably...</small>
+                </div>
+
+                <button id="interactive-button" onclick="incrementCounter()">
+                    CLIQUEZ POUR MONTER LE COMPTEUR GLOBAL !
+                </button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Qui est MamaOff1er ?</h2>
+            <p>Streamer passionné et créateur de contenu, je t'apporte de la bonne humeur, des performances gaming et beaucoup de rires. Merci de faire partie de la meilleure communauté !</p>
+        </div>
+    </div>
+
+    <script>
+        // 🔑 CLÉ ABLLY INTÉGRÉE :
+        const ABLY_API_KEY = 'b-Eojg.uxqCCA:-rA7CEJ9ED_aFZgN9Uzt247zfSbCWVBGjA7boA3VAFw'; 
+        const CHANNEL_NAME = 'mamaoff1er-interactions';
+        const COUNT_MESSAGE = 'count-update';
+        const LOCAL_STORAGE_KEY = 'mamaoff1er_global_count'; 
+        
+        const counterElement = document.getElementById('interaction-count');
+        const statusElement = document.getElementById('ably-status');
+        const button = document.getElementById('interactive-button');
+        let currentCount = 0; 
+        
+        // --- 1. INITIALISATION DE LA VALEUR PERSISTANTE (LocalStorage) ---
+        function loadInitialCount() {
+            const storedCount = localStorage.getItem(LOCAL_STORAGE_KEY);
+            if (storedCount !== null && !isNaN(parseInt(storedCount))) {
+                currentCount = parseInt(storedCount);
+            } else {
+                currentCount = 0;
+            }
+            counterElement.textContent = currentCount;
+            console.log(`Compteur initialisé via LocalStorage à: ${currentCount}`);
+        }
+
+        // --- 2. INITIALISATION D'ABLY ---
+        const ably = new Ably.Realtime({ key: ABLY_API_KEY });
+        const channel = ably.channels.get(CHANNEL_NAME);
+
+        // --- FONCTION DE MISE À JOUR (REÇU) ---
+        function updateCounter(newCount) {
+            // Met à jour la valeur locale et le DOM
+            currentCount = newCount;
+            counterElement.textContent = newCount;
+            
+            // Sauvegarde la nouvelle valeur dans LocalStorage 
+            localStorage.setItem(LOCAL_STORAGE_KEY, newCount);
+            
+            // Effet visuel rapide sur le compteur
+            counterElement.style.transform = 'scale(1.1)';
+            setTimeout(() => {
+                counterElement.style.transform = 'scale(1.0)';
+            }, 100);
+        }
+
+        // --- GESTION DE LA CONNEXION ---
+        ably.connection.on('connected', () => {
+            console.log('Connecté à Ably !');
+            statusElement.textContent = "Connecté : Compteur en temps réel actif.";
+            statusElement.style.color = 'var(--color-cyan)';
+            
+            // Lors de la connexion, on publie la valeur LocalStorage pour 
+            // synchroniser le compteur de ce client avec le compteur global.
+            channel.publish(COUNT_MESSAGE, { count: currentCount });
+        });
+        
+        ably.connection.on('failed', (error) => {
+            console.error('Échec de la connexion Ably:', error);
+            statusElement.textContent = "Échec de connexion Ably. Compteur en mode LocalStorage seulement.";
+            statusElement.style.color = '#FF0000';
+        });
+
+        // 3. SOUSCRIPTION (Abonnement) : Met à jour le compteur quand un message est reçu
+        channel.subscribe(COUNT_MESSAGE, (message) => {
+            // Le message reçu met à jour l'état de tous les clients
+            updateCounter(message.data.count);
+        });
+
+        // 4. PUBLICATION : Incrémente le compteur et envoie le message via Ably
+        function incrementCounter() {
+            const nextCount = currentCount + 1;
+
+            // 1. Mise à jour de LocalStorage et du DOM (immédiatement pour le client)
+            updateCounter(nextCount);
+            
+            // 2. Publication sur Ably (pour les autres clients)
+            if (ably.connection.state === 'connected') {
+                channel.publish(COUNT_MESSAGE, { count: nextCount });
+            } else {
+                 statusElement.textContent = "Non connecté à Ably (Mode LocalStorage)";
+            }
+            
+            // Effet visuel du bouton
+            button.style.backgroundColor = 'var(--color-cyan)';
+            button.style.color = 'var(--background-dark)';
+            button.style.boxShadow = '0 0 20px var(--color-cyan)';
+            
+            setTimeout(() => {
+                button.style.backgroundColor = 'var(--color-pink)';
+                button.style.color = 'white';
+                button.style.boxShadow = '0 0 20px var(--color-pink)';
+            }, 150);
+            
+            button.textContent = `CLIC GLOBAL N°${nextCount} !`;
+        }
+        
+        // Exécuter l'initialisation au chargement de la page
+        loadInitialCount();
+    </script>
+
+</body>
+</html>
